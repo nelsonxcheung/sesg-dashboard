@@ -370,7 +370,7 @@ function openEdit(tid){
   <div class="field"><label>備註／風險障礙 Notes</label><textarea id="e-notes">${esc(t.notes||'')}</textarea></div>
   <div class="field"><label>變更原因 Change Reason（將寫入追蹤報告）</label><input id="e-reason" placeholder="例：Chubb 要求順延至 1/5"></div>
   <div class="err" id="e-err"></div>
-  <div class="mfoot"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveEdit(${JSON.stringify(t.id)})">儲存並記錄變更</button></div>`);
+  <div class="mfoot"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick='saveEdit(${JSON.stringify(t.id)})'>儲存並記錄變更</button></div>`);
 }
 async function saveEdit(tid){
   const t = S.tasks.find(x=>x.id===tid);
@@ -386,7 +386,7 @@ async function saveEdit(tid){
   const { data, error } = await sb.from('tasks').update(patch)
     .eq('id', tid).eq('version', t.version).select();
   if (error){ $('e-err').textContent = '儲存失敗：' + error.message; return; }
-  if (!data.length){ $('e-err').textContent = '⚠ 版本衝突：項目已被他人更新，請關閉後刷新再試。'; await loadAll(); renderTabs(); return; }
+  if (!data.length){ $('e-err').textContent = '⚠ 更新未生效（0 行受影響）：可能版本衝突或權限不足，請關閉後刷新再試。'; await loadAll(); renderTabs(); return; }
   closeModal(); toast('已儲存並記錄變更：' + tid); await loadAll(); render();
 }
 
@@ -435,7 +435,7 @@ function openRequest(tid){
   <div class="field"><label>變更原因 Reason *</label><input id="r-reason" placeholder="例：客戶要求加入精算團隊並順延"></div>
   <div class="field"><label>佐證連結 Evidence（選填）</label><input id="r-ev" placeholder="https://..."></div>
   <div class="err" id="r-err"></div>
-  <div class="mfoot"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitRequest(${JSON.stringify(t.id)})">提交申請</button></div>`);
+  <div class="mfoot"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick='submitRequest(${JSON.stringify(t.id)})'>提交申請</button></div>`);
 }
 async function submitRequest(tid){
   const reason = $('r-reason').value.trim();
