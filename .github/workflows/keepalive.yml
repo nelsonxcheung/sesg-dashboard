@@ -1,0 +1,19 @@
+name: Supabase keepalive
+# 防止 Supabase Free tier 7 日無活動自動暫停：每 3 日 ping 一次 REST API（有效活動）
+on:
+  schedule:
+    - cron: "0 21 */3 * *"   # UTC 21:00 = 香港時間 05:00
+  workflow_dispatch:            # 允許手動觸發測試
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30             "https://eyclbwlaabzsviotqhco.supabase.co/rest/v1/projects?select=id"             -H "apikey: sb_publishable_zOxto2D5dhXLYS7Ec3Tk0A_8h4653ID")
+          echo "Supabase keepalive ping: HTTP $CODE"
+          [ "$CODE" = "200" ] || { echo '::error::Supabase ping failed (non-200)'; exit 1; }
